@@ -637,3 +637,61 @@ python tests/verify-release.py --game-tests 36
 
 - `gradlew.bat runGameTestServer -PatsCompatTests --offline` → 74（连跑两次稳定）
 - `python tests/verify-release.py --game-tests 74`
+
+
+# 宠物击杀计入玩家统计与 FTB Quests 击杀任务（2026-11-28）
+
+## 原因与修复
+
+原版把一次击杀分两条路径记账，宠物两条都吃不到：
+
+1. `Entity#killedEntity` 只对「**直接击杀者**」调用 —— 宠物击杀时它落在这只宠物身上（默认空实现），
+   所以 `minecraft.killed:<生物>` 永远记不到玩家；
+2. `LivingEntity#die` 里 `getKillCredit()` 拿到的是 `lastHurtByPlayer`，**没有玩家伤害过目标时回落到 `lastHurtByMob`（宠物本身）**，
+   于是 `awardKillScore`（`minecraft:mob_kills`、计分板击杀数、`player_killed_entity` 判据）也记不到玩家。
+
+FTB Quests 的「击杀任务」更直接：`FTBQuestsEventHandler#playerKill` 只看
+`source.getEntity() instanceof ServerPlayer`，宠物击杀时那不是玩家，任务进度永远不动。
+
+[PetKillCreditEvents](<../src/main/java/org/example/java/all_things_have_spirits/event/PetKillCreditEvents.java>) 在
+`LivingDeathEvent`（`LOWEST`）里统一补齐：
+
+- `owner.killedEntity(level, victim)` → `minecraft.killed:<生物>`（原版只发直接击杀者，这里总补）；
+- `owner.awardKillScore(victim, 0, source)` → `minecraft:mob_kills` + 计分板击杀数 + `player_killed_entity` 判据，
+  **只在击杀信用不是玩家时补**（主人自己补过刀的那次由原版记，不翻倍）；
+- [FtbQuestsCompat](<../src/main/java/org/example/java/all_things_have_spirits/compat/FtbQuestsCompat.java>) 反射补
+  FTB Quests 击杀任务：`ServerQuestFile.INSTANCE.collect(KillTask.class)` → `getOrCreateTeamData(owner)` →
+  逐个 `progress < maxProgress` 且 `canStartTasks(quest)` → `task.kill(teamData, victim)`，与 FTB 自己的循环一致。
+  任务列表按 5 秒缓存；未安装或结构改名时静默跳过。
+
+不动掉落与经验：`killed_by_player` 的 loot 条件保持原版（给宠物农场开玩家击杀掉落属于玩法改动）。
+整段可用配置 `petKillsCountForOwner`（默认 true）关掉。
+
+## 新增回归
+
+[PetKillCreditGameTests](<game/java/org/example/java/all_things_have_spirits/regression/PetKillCreditGameTests.java>) 新增 3 条，base 套件 74 → **77**：
+
+- 封印狼击杀僵尸 → 主人 `minecraft.killed:minecraft.zombie` 与 `minecraft:mob_kills` 各 +1；
+- 主人先打过目标（`setLastHurtByPlayer`）再由宠物补刀 → 两条统计各只 +1（不翻倍）；
+- `petKillsCountForOwner=false` 时两条统计都不变（finally 里 `Config.resetToDefaults()` 复原）。
+
+## 命令与计数
+
+```powershell
+$env:JAVA_HOME='D:\JAVA'
+python tests/create-template.py
+.\gradlew.bat runGameTestServer -PatsCompatTests --offline   # 77
+.\gradlew.bat cleanCompileJava cleanProcessResources build --offline
+python tests/verify-release.py --game-tests 77               # PASS
+```
+
+## 测试边界
+
+- 统计断言用真实 `ServerStatsCounter`（`Stats.CUSTOM.get(Stats.MOB_KILLS)` 与 `Stats.ENTITY_KILLED`），
+  但玩家是模拟 `ServerPlayer`，不是真实登录客户端，没有真实统计界面 / 多人同步验证。
+- **FTB Quests 的反射桥没有进本地 GameTest**：`build/compat-libs` 里没有 FTB Quests / FTB Library / FTB Teams / Architectury，
+  只按 [FTB-Quests 仓库](https://github.com/FTBTeam/FTB-Quests) 的 `1.20.1/main` 与 `1.20.1/dev` 源码核对了 7 个反射目标
+  （`ServerQuestFile.INSTANCE`、`collect(Class)`、`getOrCreateTeamData(Entity)`、`KillTask#kill`、
+  `TeamData#getProgress`、`TeamData#canStartTasks`、`Task#getMaxProgress`）。
+  真实整合包里的任务完成效果尚未实测；若 FTB 改结构，本桥会静默失效但统计与成就仍生效。
+- 未验证宠物农场对玩家击杀掉落的实际影响（本次刻意不改掉落）。

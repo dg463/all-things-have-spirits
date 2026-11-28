@@ -13,19 +13,32 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.example.java.all_things_have_spirits.All_things_have_spirits;
+import org.example.java.all_things_have_spirits.Config;
 import org.example.java.all_things_have_spirits.ai.seal.PetOwnership;
+import org.example.java.all_things_have_spirits.compat.FtbQuestsCompat;
 
 /**
- * 被驯服生物击杀怪物时，把「玩家击杀」成就的进度记到主人头上。
- * <p>原版只在 {@code LivingEntity#die} 里用 {@code getKillCredit()}（最近的 lastHurtByPlayer）触发
- * {@link CriteriaTriggers#PLAYER_KILLED_ENTITY}；宠物单独击杀时伤害来源实体是宠物，玩家没有击杀信用，
- * 所以「怪物猎人」（{@code minecraft:adventure/kill_a_mob}）、「怪物猎人·全部」
- * （{@code kill_all_mobs}）等使用该判据的成就永远不会完成。这里在死亡事件里补一次相同的判据触发。</p>
- * <p><b>只补成就</b>：不动 {@code Stats.ENTITY_KILLED}、计分板、经验与掉落
- * （{@code killed_by_player} 的 loot 条件）。原版在主人最近打过目标时会自行记一次信用，再补会双倍；
- * 而给宠物农场开放「玩家击杀」掉落属于超出成就修复的玩法改动。</p>
- * <p>主人不在线时不补（无法写离线进度）；宠物击杀玩家时跳过；其它模组取消
- * {@link LivingDeathEvent} 时也不补。触发本身幂等：同一击杀多只宠物补刀不会重复发奖励。</p>
+ * 被驯服生物击杀怪物时，把这次击杀算到主人头上。
+ * <p>原版只把击杀记给「直接击杀者」（{@code Entity#killedEntity} → {@code minecraft.killed:<生物>}）
+ * 和「最后伤害过目标的玩家的击杀信用」（{@code LivingEntity#awardKillScore} →
+ * {@code minecraft:mob_kills}、计分板击杀数、{@code player_killed_entity} 成就判据）。
+ * 宠物单独击杀时两者都不成立，于是玩家的统计、计分板、击杀成就和 FTB Quests 的「击杀任务」
+ * 全都停在原地。这里在死亡事件里补一次同样的记账：</p>
+ * <ul>
+ *   <li>{@link CriteriaTriggers#PLAYER_KILLED_ENTITY}：成就判据；</li>
+ *   <li>{@code owner.killedEntity(...)}：{@code minecraft.killed:<生物>} 统计；</li>
+ *   <li>{@code owner.awardKillScore(...)}：{@code minecraft:mob_kills}、计分板击杀数；</li>
+ *   <li>{@link FtbQuestsCompat#creditKillTask}：FTB Quests 的击杀任务进度（反射，可选）。</li>
+ * </ul>
+ * <p><b>不重复记账</b>：原版 {@code LivingEntity#die} 把 {@code awardKillScore}（{@code mob_kills}、
+ * 计分板击杀数、{@code player_killed_entity} 判据）发给 {@code getKillCredit()}，而
+ * {@code getKillCredit()} 在没有玩家伤害过目标时会回落到 {@code lastHurtByMob}（也就是宠物本身）。
+ * 所以这里只在「击杀信用不是玩家」时补一次，主人自己补过刀的那次仍由原版记，不会翻倍；
+ * {@code minecraft.killed:<生物>} 则永远只由这里补，因为原版只认玩家本体为击杀者。</p>
+ * <p><b>不动掉落与经验</b>：{@code killed_by_player} 的 loot 条件、经验掉落保持原版行为
+ * ——给宠物农场开放「玩家击杀」掉落属于玩法改动，不在本功能范围内。整段可以用配置
+ * {@code petKillsCountForOwner} 关掉。主人不在线时不记（无法写离线数据）；宠物击杀玩家时跳过；
+ * 其它模组取消 {@link LivingDeathEvent} 时也不记。</p>
  */
 @Mod.EventBusSubscriber(modid = All_things_have_spirits.MODID)
 public final class PetKillCreditEvents {
@@ -63,6 +76,23 @@ public final class PetKillCreditEvents {
         if (owner == null) {
             return;
         }
-        CriteriaTriggers.PLAYER_KILLED_ENTITY.trigger(owner, victim, event.getSource());
+
+        boolean killScoreAwarded = false;
+        if (Config.petKillsCountForOwner) {
+            // minecraft.killed:<生物>：原版只发给「直接击杀者」，宠物击杀永远落不到玩家身上。
+            owner.killedEntity(level, victim);
+            // minecraft:mob_kills / 计分板 / 成就判据：原版发给「击杀信用」。
+            // getKillCredit() 在没有玩家伤害过目标时会回落到 lastHurtByMob（宠物本身），
+            // 所以判据是「击杀信用不是玩家」而不是「击杀信用为 null」。
+            if (!(victim.getKillCredit() instanceof Player)) {
+                owner.awardKillScore(victim, 0, event.getSource());
+                killScoreAwarded = true;
+            }
+            // FTB Quests 的击杀任务只认「直接击杀者是玩家」，需要单独补进度。
+            FtbQuestsCompat.creditKillTask(owner, victim);
+        }
+        if (!killScoreAwarded) {
+            CriteriaTriggers.PLAYER_KILLED_ENTITY.trigger(owner, victim, event.getSource());
+        }
     }
 }

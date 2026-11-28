@@ -397,6 +397,12 @@ public class Config {
             .comment("Search radius in blocks around the owner for a pink pet beacon")
             .defineInRange("pinkBeaconPetRecallRadius", 32, 8, 128);
 
+    public static final ForgeConfigSpec.BooleanValue PET_KILLS_COUNT_FOR_OWNER = BUILDER
+            .comment("Credit a pet's kill to its owner: vanilla statistics (minecraft.killed:<mob>, minecraft:mob_kills),",
+                     "scoreboard kill counters, the kill-a-mob advancement criteria and FTB Quests kill tasks.",
+                     "Loot tables (killed_by_player) and experience stay vanilla.")
+            .define("petKillsCountForOwner", true);
+
     static final ForgeConfigSpec SPEC = BUILDER.build();
 
     // ---------- 运行时快照（游戏逻辑只读这些） ----------
@@ -496,6 +502,7 @@ public class Config {
     public static boolean pinkBeaconPetRecall = true;
     public static int pinkBeaconPetRecallRadius = 32;
     public static boolean domesticationInnovationCompat = true;
+    public static boolean petKillsCountForOwner = true;
 
     /** 名单条目：实体 id，或 {@code namespace:*}。 */
     private static boolean validateEntityPattern(final Object obj) {
@@ -605,6 +612,7 @@ public class Config {
             pinkBeaconPetRecall = PINK_BEACON_PET_RECALL.get();
             pinkBeaconPetRecallRadius = PINK_BEACON_PET_RECALL_RADIUS.get();
             domesticationInnovationCompat = DOMESTICATION_INNOVATION_COMPAT.get();
+            petKillsCountForOwner = PET_KILLS_COUNT_FOR_OWNER.get();
 
             guideEnabled = GUIDE_ENABLED.get();
             guideBlockDamageToAnimals = GUIDE_BLOCK_ANIMAL_DAMAGE.get();
@@ -711,6 +719,7 @@ minDisplayChance = DEFAULT_MIN_DISPLAY_CHANCE;
         pinkBeaconPetRecall = true;
         pinkBeaconPetRecallRadius = 32;
         domesticationInnovationCompat = true;
+        petKillsCountForOwner = true;
 
         guideEnabled = true;
         guideBlockDamageToAnimals = true;

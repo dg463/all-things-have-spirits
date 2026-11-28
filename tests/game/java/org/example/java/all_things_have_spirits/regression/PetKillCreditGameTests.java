@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.stats.Stats;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -15,9 +16,12 @@ import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import org.example.java.all_things_have_spirits.Config;
 import org.example.java.all_things_have_spirits.ai.seal.SealedMobData;
 
-/** 宠物击杀把「玩家击杀」成就进度记到主人头上；无主/主人离线不记。 */
+/**
+ * 宠物击杀把「玩家击杀」成就进度与击杀统计记到主人头上；无主 / 主人离线不记；与原版击杀信用不翻倍。
+ */
 @GameTestHolder("all_things_have_spirits")
 @PrefixGameTestTemplate(false)
 public final class PetKillCreditGameTests {
@@ -121,6 +125,78 @@ public final class PetKillCreditGameTests {
         orphanVictim.discard();
         orphan.discard();
         owner.discard();
+        h.succeed();
+    }
+
+    private static int killedZombies(ServerPlayer player) {
+        return player.getStats().getValue(Stats.ENTITY_KILLED.get(EntityType.ZOMBIE));
+    }
+
+    private static int mobKills(ServerPlayer player) {
+        return player.getStats().getValue(Stats.CUSTOM.get(Stats.MOB_KILLS));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void petKillAwardsOwnerKillStatistics(GameTestHelper h) {
+        ServerPlayer owner = owner(h);
+        Mob pet = at(h, EntityType.WOLF.<Wolf>create(h.getLevel()));
+        SealedMobData.setOwner(pet, owner);
+        Mob victim = monster(h);
+        int killedBefore = killedZombies(owner);
+        int mobKillsBefore = mobKills(owner);
+        kill(h, victim, pet);
+        h.assertTrue(killedZombies(owner) == killedBefore + 1,
+                "Pet kill did not add minecraft.killed:minecraft.zombie for the owner");
+        h.assertTrue(mobKills(owner) == mobKillsBefore + 1,
+                "Pet kill did not add minecraft.mob_kills for the owner");
+        victim.discard();
+        pet.discard();
+        owner.discard();
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void petFinishWithPlayerCreditDoesNotDoubleCount(GameTestHelper h) {
+        ServerPlayer owner = owner(h);
+        Mob pet = at(h, EntityType.WOLF.<Wolf>create(h.getLevel()));
+        SealedMobData.setOwner(pet, owner);
+        Mob victim = monster(h);
+        int killedBefore = killedZombies(owner);
+        int mobKillsBefore = mobKills(owner);
+        // 主人先打过目标：原版会给主人记一次 mob_kills，这边只能补 killed:<生物>。
+        victim.setLastHurtByPlayer(owner);
+        kill(h, victim, pet);
+        h.assertTrue(killedZombies(owner) == killedBefore + 1,
+                "Pet finish did not add minecraft.killed:minecraft.zombie exactly once");
+        h.assertTrue(mobKills(owner) == mobKillsBefore + 1,
+                "minecraft.mob_kills was double counted for a pet finish");
+        victim.discard();
+        pet.discard();
+        owner.discard();
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void petKillStatisticsRespectConfig(GameTestHelper h) {
+        Config.petKillsCountForOwner = false;
+        try {
+            ServerPlayer owner = owner(h);
+            Mob pet = at(h, EntityType.WOLF.<Wolf>create(h.getLevel()));
+            SealedMobData.setOwner(pet, owner);
+            Mob victim = monster(h);
+            int killedBefore = killedZombies(owner);
+            int mobKillsBefore = mobKills(owner);
+            kill(h, victim, pet);
+            h.assertTrue(killedZombies(owner) == killedBefore,
+                    "petKillsCountForOwner=false still added minecraft.killed");
+            h.assertTrue(mobKills(owner) == mobKillsBefore,
+                    "petKillsCountForOwner=false still added minecraft.mob_kills");
+            victim.discard();
+            pet.discard();
+            owner.discard();
+        } finally {
+            Config.resetToDefaults();
+        }
         h.succeed();
     }
 }
