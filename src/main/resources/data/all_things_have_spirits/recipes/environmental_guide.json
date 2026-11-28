@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " L ",
+    "LBL",
+    " G "
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:oak_leaves"
+    },
+    "B": {
+      "item": "minecraft:book"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "item": "all_things_have_spirits:environmental_guide",
+    "count": 1
+  }
+}

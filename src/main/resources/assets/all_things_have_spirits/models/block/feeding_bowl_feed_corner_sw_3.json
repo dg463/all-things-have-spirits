@@ -1,0 +1,41 @@
+{
+  "credit": "Generated feed seam",
+  "textures": {
+    "texture": "all_things_have_spirits:block/feeding_bowl_feed",
+    "particle": "all_things_have_spirits:block/feeding_bowl_feed"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        2,
+        15
+      ],
+      "to": [
+        1,
+        5.6,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#texture"
+        },
+        "south": {
+          "texture": "#texture"
+        },
+        "east": {
+          "texture": "#texture"
+        },
+        "west": {
+          "texture": "#texture"
+        },
+        "up": {
+          "texture": "#texture"
+        },
+        "down": {
+          "texture": "#texture"
+        }
+      }
+    }
+  ]
+}

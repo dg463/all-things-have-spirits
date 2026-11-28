@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "seeds=0": {
+      "model": "all_things_have_spirits:block/chicken_feeder"
+    },
+    "seeds=1": {
+      "model": "all_things_have_spirits:block/chicken_feeder_1"
+    },
+    "seeds=2": {
+      "model": "all_things_have_spirits:block/chicken_feeder_2"
+    },
+    "seeds=3": {
+      "model": "all_things_have_spirits:block/chicken_feeder_3"
+    },
+    "seeds=4": {
+      "model": "all_things_have_spirits:block/chicken_feeder_4"
+    },
+    "seeds=5": {
+      "model": "all_things_have_spirits:block/chicken_feeder_5"
+    },
+    "seeds=6": {
+      "model": "all_things_have_spirits:block/chicken_feeder_6"
+    },
+    "seeds=7": {
+      "model": "all_things_have_spirits:block/chicken_feeder_7"
+    },
+    "seeds=8": {
+      "model": "all_things_have_spirits:block/chicken_feeder_8"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "NNN",
+    "NSN",
+    "BWB"
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:netherite_scrap"
+    },
+    "S": {
+      "item": "all_things_have_spirits:taming_contract_seal"
+    },
+    "B": {
+      "item": "minecraft:dragon_breath"
+    },
+    "W": {
+      "item": "minecraft:nether_star"
+    }
+  },
+  "result": {
+    "item": "all_things_have_spirits:king_seal",
+    "count": 1
+  }
+}

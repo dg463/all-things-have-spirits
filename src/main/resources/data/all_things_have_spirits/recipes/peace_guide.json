@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "all_things_have_spirits:animal_friendship_guide"
+    },
+    {
+      "item": "all_things_have_spirits:environmental_guide"
+    }
+  ],
+  "result": {
+    "item": "all_things_have_spirits:peace_guide",
+    "count": 1
+  }
+}

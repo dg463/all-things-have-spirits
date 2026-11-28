@@ -1,0 +1,53 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "org.example.java.all_things_have_spirits.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "all_things_have_spirits.refmap.json",
+  "mixins": [
+    "AbstractContainerMenuInvoker",
+    "AbstractHorseMixin",
+    "AbstractHorseOwnerSyncMixin",
+    "AgeableMobMixin",
+    "BeaconBlockEntityAccessor",
+    "BeaconBlockEntityMixin",
+    "BeaconMenuAccessor",
+    "BeaconMenuMixin",
+    "EndDragonFightMixin",
+    "FollowOwnerGoalMixin",
+    "HorseInventoryMenuMixin",
+    "MobConvertToMixin",
+    "MobOwnableEntityMixin",
+    "MobTickSourceMixin",
+    "NearestAttackableTargetGoalAccessor",
+    "PlayerRidePositionMixin",
+    "RaiderNoRaidMixin",
+    "RavagerControlMixin",
+    "RavagerPassengerMixin",
+    "LivingEntityJumpAccessor",
+    "SealedMountMovementMixin",
+    "RidingFelsteedTravelMixin",
+    "SlimeSplitMixin",
+    "VexOwnerMixin",
+    "WardenMixin",
+    "WitherBossAccessor",
+    "WitherBossSkullMixin",
+    "WolfMixin",
+    "compat.DomesticationInnovationTameableMixin"
+  ],
+  "client": [
+    "client.AbstractContainerScreenAccessor",
+    "client.BeaconButtonAccess",
+    "client.BeaconConfirmButtonMixin",
+    "client.BeaconPowerButtonMixin",
+    "client.BeaconScreenAccessor",
+    "client.BeaconScreenSelectionMixin",
+    "client.HorseInventoryScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

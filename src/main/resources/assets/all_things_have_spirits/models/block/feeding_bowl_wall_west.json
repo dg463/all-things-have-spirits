@@ -1,0 +1,77 @@
+{
+  "credit": "Made with Blockbench",
+  "textures": {
+    "texture": "all_things_have_spirits:block/feeding_bowl",
+    "particle": "all_things_have_spirits:block/feeding_bowl"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        2,
+        1
+      ],
+      "to": [
+        1,
+        8,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#texture",
+          "uv": [
+            6,
+            8,
+            6.25,
+            9.5
+          ]
+        },
+        "east": {
+          "texture": "#texture",
+          "uv": [
+            4,
+            6,
+            7.5,
+            7.5
+          ]
+        },
+        "south": {
+          "texture": "#texture",
+          "uv": [
+            6.25,
+            8,
+            6.5,
+            9.5
+          ]
+        },
+        "west": {
+          "texture": "#texture",
+          "uv": [
+            7.5,
+            0,
+            11,
+            1.5
+          ]
+        },
+        "up": {
+          "texture": "#texture",
+          "uv": [
+            0.5,
+            8,
+            0.75,
+            11.5
+          ]
+        },
+        "down": {
+          "texture": "#texture",
+          "uv": [
+            0.75,
+            8,
+            1,
+            11.5
+          ]
+        }
+      }
+    }
+  ]
+}

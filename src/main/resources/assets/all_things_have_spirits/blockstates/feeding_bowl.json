@@ -1,0 +1,521 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_base"
+      }
+    },
+    {
+      "when": {
+        "north": "false"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_wall_north"
+      }
+    },
+    {
+      "when": {
+        "east": "false"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_wall_east"
+      }
+    },
+    {
+      "when": {
+        "south": "false"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_wall_south"
+      }
+    },
+    {
+      "when": {
+        "west": "false"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_wall_west"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "false"
+          },
+          {
+            "west": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_pillar_nw"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "false"
+          },
+          {
+            "east": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_pillar_ne"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "south": "false"
+          },
+          {
+            "west": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_pillar_sw"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "south": "false"
+          },
+          {
+            "east": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_pillar_se"
+      }
+    },
+    {
+      "when": {
+        "feed": "1"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_1"
+      }
+    },
+    {
+      "when": {
+        "feed": "2"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_2"
+      }
+    },
+    {
+      "when": {
+        "feed": "3"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_3"
+      }
+    },
+    {
+      "when": {
+        "feed": "4"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_4"
+      }
+    },
+    {
+      "when": {
+        "feed": "5"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_5"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "feed": "1"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_seam_north_1"
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "feed": "1"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_seam_east_1"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "feed": "1"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_seam_south_1"
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "feed": "1"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_seam_west_1"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "west": "true",
+        "feed": "1"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_corner_nw_1"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "east": "true",
+        "feed": "1"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_corner_ne_1"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "west": "true",
+        "feed": "1"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_corner_sw_1"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "east": "true",
+        "feed": "1"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_corner_se_1"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "feed": "2"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_seam_north_2"
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "feed": "2"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_seam_east_2"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "feed": "2"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_seam_south_2"
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "feed": "2"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_seam_west_2"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "west": "true",
+        "feed": "2"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_corner_nw_2"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "east": "true",
+        "feed": "2"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_corner_ne_2"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "west": "true",
+        "feed": "2"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_corner_sw_2"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "east": "true",
+        "feed": "2"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_corner_se_2"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "feed": "3"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_seam_north_3"
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "feed": "3"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_seam_east_3"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "feed": "3"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_seam_south_3"
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "feed": "3"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_seam_west_3"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "west": "true",
+        "feed": "3"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_corner_nw_3"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "east": "true",
+        "feed": "3"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_corner_ne_3"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "west": "true",
+        "feed": "3"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_corner_sw_3"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "east": "true",
+        "feed": "3"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_corner_se_3"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "feed": "4"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_seam_north_4"
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "feed": "4"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_seam_east_4"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "feed": "4"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_seam_south_4"
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "feed": "4"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_seam_west_4"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "west": "true",
+        "feed": "4"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_corner_nw_4"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "east": "true",
+        "feed": "4"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_corner_ne_4"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "west": "true",
+        "feed": "4"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_corner_sw_4"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "east": "true",
+        "feed": "4"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_corner_se_4"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "feed": "5"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_seam_north_5"
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "feed": "5"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_seam_east_5"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "feed": "5"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_seam_south_5"
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "feed": "5"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_seam_west_5"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "west": "true",
+        "feed": "5"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_corner_nw_5"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "east": "true",
+        "feed": "5"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_corner_ne_5"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "west": "true",
+        "feed": "5"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_corner_sw_5"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "east": "true",
+        "feed": "5"
+      },
+      "apply": {
+        "model": "all_things_have_spirits:block/feeding_bowl_feed_corner_se_5"
+      }
+    }
+  ]
+}

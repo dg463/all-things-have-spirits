@@ -1,0 +1,15 @@
+{
+  "type": "all_things_have_spirits:add_item",
+  "conditions": [
+    {
+      "condition": "forge:loot_table_id",
+      "loot_table_id": "minecraft:chests/ancient_city"
+    },
+    {
+      "condition": "minecraft:random_chance",
+      "chance": 0.1
+    }
+  ],
+  "item": "all_things_have_spirits:diamond_horseshoe",
+  "count": 1
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:gold_ingot"
+    },
+    "X": {
+      "item": "minecraft:cod"
+    }
+  },
+  "result": {
+    "item": "all_things_have_spirits:golden_cod",
+    "count": 1
+  }
+}

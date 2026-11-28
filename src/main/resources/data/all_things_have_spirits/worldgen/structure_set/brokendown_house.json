@@ -1,0 +1,15 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 20261116,
+    "spacing": 400,
+    "separation": 16,
+    "spread_type": "linear"
+  },
+  "structures": [
+    {
+      "structure": "all_things_have_spirits:brokendown_house",
+      "weight": 1
+    }
+  ]
+}

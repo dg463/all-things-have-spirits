@@ -1,0 +1,32 @@
+// Opt-in runtime regressions. Normal builds neither compile these classes nor load these mods.
+sourceSets.main.java.srcDir 'tests/game/java'
+sourceSets.main.resources.srcDir 'tests/game/resources'
+repositories { flatDir { dirs 'build/compat-libs' } }
+dependencies {
+    runtimeOnly fg.deobf('ats.test:born-in-chaos:1.7.5')
+    runtimeOnly fg.deobf('ats.test:geckolib:4.8.4')
+    if (providers.gradleProperty('atsDiTests').isPresent()) {
+        sourceSets.main.java.srcDir 'tests/di-game/java'
+        runtimeOnly fg.deobf('ats.test:domesticationinnovation:1.7.1')
+        runtimeOnly fg.deobf('ats.test:citadel:2.6.3')
+    }
+    if (providers.gradleProperty('atsAlexsMobsTests').isPresent()) {
+        sourceSets.main.java.srcDir 'tests/alexsmobs-game/java'
+        runtimeOnly fg.deobf('ats.test:alexsmobs:1.22.9')
+        runtimeOnly fg.deobf('ats.test:citadel:2.6.3')
+    }
+    if (providers.gradleProperty('atsGoetyTests').isPresent()) {
+        sourceSets.main.java.srcDir 'tests/goety-game/java'
+        sourceSets.main.resources.srcDir 'tests/goety-game/resources'
+        mixin.config 'ats.goety-regression.mixins.json'
+        runtimeOnly fg.deobf('ats.test:goety:2.5.57.3')
+        runtimeOnly fg.deobf('ats.test:goetyawaken:1.3.9.2')
+        runtimeOnly fg.deobf('ats.test:curios:5.14.1')
+    }
+}
+minecraft.runs {
+    gameTestServer {
+        workingDirectory project.file('build/compat-run')
+        property 'forge.enabledGameTestNamespaces', mod_id
+    }
+}

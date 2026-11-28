@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "entries": [
+    "all_things_have_spirits:iron_horseshoe_simple_dungeon",
+    "all_things_have_spirits:iron_horseshoe_weaponsmith",
+    "all_things_have_spirits:golden_horseshoe_nether_bridge",
+    "all_things_have_spirits:golden_horseshoe_bastion_treasure",
+    "all_things_have_spirits:golden_horseshoe_bastion_other",
+    "all_things_have_spirits:golden_horseshoe_bastion_bridge",
+    "all_things_have_spirits:golden_horseshoe_bastion_hoglin_stable",
+    "all_things_have_spirits:diamond_horseshoe_stronghold_corridor",
+    "all_things_have_spirits:diamond_horseshoe_stronghold_crossing",
+    "all_things_have_spirits:diamond_horseshoe_stronghold_library",
+    "all_things_have_spirits:diamond_horseshoe_ancient_city",
+    "all_things_have_spirits:diamond_horseshoe_ancient_city_ice_box",
+    "all_things_have_spirits:netherite_horseshoe_bastion_treasure"
+  ]
+}
