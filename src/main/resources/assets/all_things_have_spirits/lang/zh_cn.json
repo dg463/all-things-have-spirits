@@ -135,7 +135,7 @@
   "item.all_things_have_spirits.animal_friendship_guide": "小动物友谊指南",
   "item.all_things_have_spirits.environmental_guide": "环境保护指南",
   "item.all_things_have_spirits.peace_guide": "和平共处指南",
-  "tooltip.all_things_have_spirits.guide.animal_peace": "放置于背包时：你无法攻击动物，动物也不会主动攻击你",
-  "tooltip.all_things_have_spirits.guide.environment": "放置于背包时：你驯服生物的不会破坏方块",
+  "tooltip.all_things_have_spirits.guide.animal_peace": "放置于物品栏时：你无法攻击动物，动物也不会主动攻击你",
+  "tooltip.all_things_have_spirits.guide.environment": "放置于物品栏时：你驯服生物的不会破坏方块",
   "message.all_things_have_spirits.guide.animal_peace": "小动物友谊指南希望你于动物和平相处"
 }

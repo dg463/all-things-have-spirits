@@ -27,7 +27,8 @@ import org.example.java.all_things_have_spirits.item.GuideItem;
 
 /**
  * 三件指南的共用判定。
- * <p>「背包里带着」只扫主背包与副手；「动物」口径固定为 {@link Animal} / {@link WaterAnimal} /
+ * <p>「背包里带着」只扫主背包与副手；放进「古旧书袋」的指南也算携带，但前提是书袋本身
+ * 还在玩家背包或末影箱里（书袋内容存在玩家能力上，袋子丢掉后数据仍在，不能只看能力）；「动物」口径固定为 {@link Animal} / {@link WaterAnimal} /
  * {@link AmbientCreature}（疣猪兽 Hoglin 属于 Animal，僵尸疣猪兽 Zoglin 属于 Monster，不算）。
  * 环保指南按<b>主人</b>口径：先沿投射物/TNT 的归属链找到真正动手的生物，再解析它的主人，
  * 主人不在线或没带指南时不提供保护。</p>

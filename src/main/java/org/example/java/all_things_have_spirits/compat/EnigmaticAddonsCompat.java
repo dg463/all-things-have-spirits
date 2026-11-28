@@ -2,11 +2,15 @@ package org.example.java.all_things_have_spirits.compat;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
 
 import net.minecraft.core.Direction;
+import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -21,9 +25,12 @@ import org.example.java.all_things_have_spirits.item.GuideItem;
  * <p>全部用反射访问，未安装该模组时静默跳过：</p>
  * <ul>
  *   <li>反射把三本指南的注册名追加到 {@code AntiqueBag.extraBookList}，让书袋允许存放它们；</li>
- *   <li>通过 {@code AntiqueBagCapability.INVENTORY} 读取书袋内容。注意该能力挂在<b>玩家</b>
- *       （{@code createProvider(LivingEntity)}）而不是书袋物品栈上，所以要从玩家取；</li>
- *   <li>书袋里存的指南被视为「携带」，从而使三本指南照常生效。</li>
+ *   <li>书袋内容存在<b>玩家</b>的能力里（{@code AntiqueBagCapability.INVENTORY} 由
+ *       {@code createProvider(LivingEntity)} 提供，每个玩家一份 {@code Wrapper}），
+ *       <b>不在</b>书袋物品栈上；把袋子丢到地上、放进箱子或死亡掉落都不会清空这份数据；</li>
+ *   <li>因此「书袋里的指南算携带」必须先由物品本身确认玩家确实有书袋。优先调用该模组自己的
+ *       {@code SuperAddonHandler.findBookInBag}（它内部已经是「背包或末影箱里有书袋」才继续），
+ *       反射不到该方法时再退化成自己扫背包 / 末影箱 + 读能力。</li>
  * </ul>
  */
 public final class EnigmaticAddonsCompat {
@@ -32,10 +39,16 @@ public final class EnigmaticAddonsCompat {
 
     private static final String ANTIQUE_BAG_CLASS = "auviotre.enigmatic.addon.contents.items.AntiqueBag";
     private static final String CAPABILITY_CLASS = "auviotre.enigmatic.addon.contents.objects.bookbag.AntiqueBagCapability";
+    private static final String SUPER_HANDLER_CLASS = "auviotre.enigmatic.addon.handlers.SuperAddonHandler";
+
+    /** 注册给书袋的三件指南，兜底逻辑与官方 API 共用。 */
+    private static final List<Item> GUIDES = new ArrayList<>(3);
 
     private static boolean capabilityChecked;
     private static Object bagCapability;
-    private static Method getCapabilityMethod;
+
+    private static boolean findBookChecked;
+    private static Method findBookMethod;
 
     private EnigmaticAddonsCompat() {
     }
@@ -50,6 +63,12 @@ public final class EnigmaticAddonsCompat {
 
     /** 把指定物品加入书袋可存放列表（反射追加到 AntiqueBag.extraBookList）。 */
     public static void installBagWhitelist(Item... items) {
+        GUIDES.clear();
+        for (Item item : items) {
+            if (item != null) {
+                GUIDES.add(item);
+            }
+        }
         try {
             Class<?> bag = Class.forName(ANTIQUE_BAG_CLASS);
             Field field = bag.getField("extraBookList");
@@ -80,6 +99,21 @@ public final class EnigmaticAddonsCompat {
             }
         }
         return bagCapability;
+    }
+
+    /** 该模组自带的「书袋里找这本书」，反射不到时返回 null。 */
+    @Nullable
+    private static Method findBookMethod() {
+        if (!findBookChecked) {
+            findBookChecked = true;
+            try {
+                Class<?> handler = Class.forName(SUPER_HANDLER_CLASS);
+                findBookMethod = handler.getMethod("findBookInBag", Player.class, Item.class);
+            } catch (Throwable t) {
+                findBookMethod = null;
+            }
+        }
+        return findBookMethod;
     }
 
     /** 从任意 ICapabilityProvider（玩家或物品栈）上取书袋能力处理器。 */
@@ -122,16 +156,84 @@ public final class EnigmaticAddonsCompat {
         return false;
     }
 
+    private static boolean containsBag(NonNullList<ItemStack> stacks) {
+        for (ItemStack stack : stacks) {
+            if (isBookBag(stack)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 玩家身上（主背包 / 护甲槽 / 副手 / 末影箱）是否真的有书袋物品。
+     * <p>口径与该模组自己的 {@code SuperAddonHandler.findBookInBag} 一致：书袋在背包<b>或</b>末影箱里都算。</p>
+     */
+    private static boolean holdsBag(Player player) {
+        Inventory inventory = player.getInventory();
+        if (containsBag(inventory.items) || containsBag(inventory.armor) || containsBag(inventory.offhand)) {
+            return true;
+        }
+        Container enderChest = player.getEnderChestInventory();
+        for (int i = 0; i < enderChest.getContainerSize(); i++) {
+            if (isBookBag(enderChest.getItem(i))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** 古旧书袋里是否存放着覆盖该效果位的指南。 */
     public static boolean carriedGuideInBag(Player player, GuideKind.Flag flag) {
-        if (!isLoaded()) {
+        if (!isLoaded() || player == null) {
             return false;
         }
-        // 主流版本：能力在玩家身上。
+        Boolean official = officialFind(player, flag);
+        if (official != null) {
+            return official;
+        }
+        return scanPlayerBag(player, flag);
+    }
+
+    /**
+     * 走该模组自己的 {@code SuperAddonHandler.findBookInBag}：
+     * 它先确认书袋在背包或末影箱里，再读玩家身上的书袋能力，正好是要的语义。
+     * 返回 null 表示这个方法用不了（版本不一致），交给兜底实现。
+     */
+    @Nullable
+    private static Boolean officialFind(Player player, GuideKind.Flag flag) {
+        Method find = findBookMethod();
+        if (find == null || GUIDES.isEmpty()) {
+            return null;
+        }
+        for (Item item : GUIDES) {
+            if (!(item instanceof GuideItem guide) || !guide.kind().covers(flag)) {
+                continue;
+            }
+            try {
+                if (find.invoke(null, player, item) instanceof ItemStack found && !found.isEmpty()) {
+                    return Boolean.TRUE;
+                }
+            } catch (Throwable t) {
+                return null;
+            }
+        }
+        return Boolean.FALSE;
+    }
+
+    /**
+     * 兜底：先确认玩家身上（背包 / 末影箱）确实有书袋，再读书袋能力里的书。
+     * <p>不能省掉这一步：书袋能力挂在玩家身上、丢掉袋子也不会清空，只看能力会让
+     * 「把指南放进书袋、再把袋子扔掉」之后指南永久生效。</p>
+     */
+    private static boolean scanPlayerBag(Player player, GuideKind.Flag flag) {
+        if (!holdsBag(player)) {
+            return false;
+        }
         if (containsGuide(handler(player), flag)) {
             return true;
         }
-        // 兜底：万一某个版本把能力挂在书袋物品栈上。
+        // 万一某个版本把能力挂在书袋物品栈上。
         for (ItemStack stack : player.getInventory().items) {
             if (isBookBag(stack) && containsGuide(handler(stack), flag)) {
                 return true;
