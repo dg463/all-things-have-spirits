@@ -14,6 +14,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.example.java.all_things_have_spirits.All_things_have_spirits;
 import org.example.java.all_things_have_spirits.Config;
+import org.example.java.all_things_have_spirits.ai.guide.WildHuntGuideEffects;
 import org.example.java.all_things_have_spirits.ai.seal.PetOwnership;
 import org.example.java.all_things_have_spirits.compat.FtbQuestsCompat;
 
@@ -75,6 +76,11 @@ public final class PetKillCreditEvents {
         }
         if (owner == null) {
             return;
+        }
+
+        // 狂野狩猎指南：宠物击杀的敌人都记进主人的指南（每种只记一次）。
+        if (WildHuntGuideEffects.isHuntTarget(victim)) {
+            WildHuntGuideEffects.recordKill(owner, victim.getType());
         }
 
         boolean killScoreAwarded = false;

@@ -742,3 +742,66 @@ python tests/verify-release.py --game-tests 77               # PASS
 - `sealedPiglindoesnottargetowner` 在第一次 Goety 套件运行里偶发失败（同命令第二次全绿），属既有的 Brain 索敌并行批次抖动，与本次改动无关。
 - 属性与效果是服务端断言；未在真实整合包里核对 Goety 自身数值配置（`AttributesConfig`）、仆从 GUI 显示或客户端血条。
 - 本次未新增「印入口 + 转换」整链断言；既有 `GoetyApostleGameTests` 仍覆盖真实驯服入口与血量比例。
+
+# 新物品：狂野狩猎指南（2026-12-01）
+
+## 需求与实现
+
+物品 `wild_hunt_guide`（[WildHuntGuideItem](<../src/main/java/org/example/java/all_things_have_spirits/item/WildHuntGuideItem.java>)）：
+
+- **在物品栏生效**：主背包 / 副手 / 「古旧书袋」（与另外三本指南同一口径：书袋本身必须在背包或末影箱里才算）；
+- **宠物每杀死一种新的敌人 +1 档**：僵尸、骷髅、蜘蛛……各算一种（口径是原版 `monster.Enemy`，
+  动物与玩家不算）。记录写在指南物品自己的 NBT（`AtsHuntedTypes`，String 列表），所以指南跟着玩家走、
+  进了书袋也不会丢进度；同一种只记一次；
+- **每档的加成只作用于宠物**：`+1% 全伤害`、`+1.5% 最大生命`（默认值，见 `[guide]` 的
+  `wildHuntDamagePerType` / `wildHuntHealthPerType`）；
+- **按住 Shift 罗列击杀过的生物**，超过 10 种时每 700 ms 向下滚一格（到末尾绕回开头）。
+
+实现分三层：
+
+1. [WildHuntGuideItem](<../src/main/java/org/example/java/all_things_have_spirits/item/WildHuntGuideItem.java>)：
+   NBT 读写（`huntedList` / `huntedCount` / `recordHunt`）、滚窗纯函数 `scrollStart(count, millis)`、Shift 浮动提示。
+   浮动提示每帧重建（`AbstractContainerScreen#getTooltipFromContainerItem`），所以按墙钟滚动就能看到动画。
+2. [WildHuntGuideEffects](<../src/main/java/org/example/java/all_things_have_spirits/ai/guide/WildHuntGuideEffects.java>)：
+   `findGuide`（含书袋，走新增的 [EnigmaticAddonsCompat.findItemInBag](<../src/main/java/org/example/java/all_things_have_spirits/compat/EnigmaticAddonsCompat.java>)）、
+   `recordKill`、`damageMultiplier`、`applyToPet`（最大生命的 `MULTIPLY_TOTAL` 修饰符，固定 UUID，幂等）。
+3. [WildHuntGuideEvents](<../src/main/java/org/example/java/all_things_have_spirits/event/WildHuntGuideEvents.java>)：
+   每 20 tick 把宠物加成同步成主人指南里的种类数（指南被丢掉 / 收起就清掉，并把当前血量夹回上限）；
+   `LivingDamageEvent` 里按种类数放大宠物造成的伤害。
+
+伤害走事件而不是 `ATTACK_DAMAGE` 属性：`LivingDamageEvent#setAmount` 是最终伤害的最后一站，
+近战、投射物、爆炸一视同仁，正好对应「全伤害」。动手方用 `GuideEffects.responsibleLiving` 解析主人链
+（投射物 / TNT 归到发射者），并且要求目标不是这只宠物、也不是它主人本身。
+
+## 新增回归（基础套件）
+
+[WildHuntGuideGameTests](<game/java/org/example/java/all_things_have_spirits/regression/WildHuntGuideGameTests.java>) 4 条：
+
+- `guideRecordsDistinctEnemyTypes`：宠物杀僵尸记 1 种、再杀一只僵尸仍是 1 种、杀骷髅变 2 种、杀猪不变；
+- `guideRaisesPetMaxHealthAndClampsBack`：10 种 → 狼 8 血变 9.2 血；档位归零后回 8 血且当前血量被夹回；
+- `guideScalesPetDamage`：同一只狼带指南打僵尸的掉血明显高于拔掉指南后的掉血，且倍率≈1.1；
+- `tooltipScrollsPastTenTypes`：`scrollStart` 在 ≤10 种时不滚动、>10 种时逐格推进并在末尾绕回。
+
+写测试时踩到一个坑：`Inventory#add(stack)` 内部会 `split`，调用方手里的引用当场变成 0 个，
+所以断言必须拿背包里那一份（`WildHuntGuideEffects.findGuide(owner)`），不能拿 `add` 之前的引用。
+
+## 命令与计数
+
+```powershell
+.\gradlew.bat runGameTestServer -PatsCompatTests --offline   # 81（77 + 4）
+.\gradlew.bat runGameTestServer -PatsGoetyTests --offline     # 108（81 + 27）
+.\gradlew.bat cleanCompileJava cleanProcessResources build --offline
+python tests/verify-release.py --game-tests 81               # PASS
+```
+
+## 测试边界
+
+- **书袋路径没有本地 GameTest**：`build/compat-libs` 里没有 Enigmatic Addons，`findItemInBag` 走的是与另外三本指南同一套反射桥，
+  只在装有该模组的环境里才会真正命中；无该模组时静默返回空堆栈。
+- 浮动提示的滚动只有纯函数单测 + 代码路径核对（`AbstractContainerScreen#renderTooltip` 每帧重建提示），
+  **没有真实客户端按键 / 渲染验证**（仓库里没有客户端 GameTest）。
+- 贴图是脚本生成的 16×16 占位图（书的轮廓 + 三道爪痕），用户可自行替换
+  `assets/all_things_have_spirits/textures/item/wild_hunt_guide.png`，模型只引用该路径，替换不需要改代码。
+- 配方是占位：无序合成 `wolf_fang` + `minecraft:book` + `minecraft:gunpowder` + `minecraft:bone`，
+  可按整合包需要改 `data/all_things_have_spirits/recipes/wild_hunt_guide.json`。
+- 「全伤害」只放大 `LivingDamageEvent` 的数值，不减伤、不影响掉血以外的结算（击退 / 火焰等原版行为不变）。

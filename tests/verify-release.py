@@ -78,11 +78,21 @@ with ZipFile(jar) as z:
     env_events = z.read(core + 'event/EnvironmentalGuideEvents.class')
     for marker in (b'onMobGriefing', b'protectsOwnerPets', b'EntityMobGriefingEvent', b'ExplosionEvent'):
         assert marker in env_events, f'Environmental guide events missing {marker!r}'
-    for guide in ('animal_friendship_guide', 'environmental_guide', 'peace_guide'):
+    for guide in ('animal_friendship_guide', 'environmental_guide', 'peace_guide', 'wild_hunt_guide'):
         assert f'assets/all_things_have_spirits/models/item/{guide}.json' in names, f'Missing model: {guide}'
         assert f'assets/all_things_have_spirits/textures/item/{guide}.png' in names, f'Missing texture: {guide}'
         assert f'data/all_things_have_spirits/recipes/{guide}.json' in names, f'Missing recipe: {guide}'
     config = z.read(core + 'Config.class')
+    wild_item = z.read(core + 'item/WildHuntGuideItem.class')
+    for marker in (b'AtsHuntedTypes', b'recordHunt', b'scrollStart', b'wild_hunt'):
+        assert marker in wild_item, f'Wild hunt guide item missing {marker!r}'
+    wild_effects = z.read(core + 'ai/guide/WildHuntGuideEffects.class')
+    for marker in (b'findItemInBag', b'damageMultiplier', b'applyToPet', b'isHuntTarget'):
+        assert marker in wild_effects, f'Wild hunt effects helper missing {marker!r}'
+    wild_events = z.read(core + 'event/WildHuntGuideEvents.class')
+    for marker in (b'LivingDamageEvent', b'LivingTickEvent'):
+        assert marker in wild_events, f'Wild hunt events missing {marker!r}'
+    assert b'wildHuntDamagePerType' in config and b'wildHuntHealthPerType' in config, 'Wild hunt config keys missing'
     for marker in (b'listMode', b'contract', b'royal', b'requireHealthBelowPlayer',
                    b'maxHealthFraction', b'bossMaxHealthFraction', b'maxHealthAbsolute',
                    b'consumeOnFailure', b'consumeOnSuccess', b'protectRange',
@@ -115,7 +125,13 @@ with ZipFile(jar) as z:
                     'item.all_things_have_spirits.environmental_guide',
                     'item.all_things_have_spirits.peace_guide',
                     'tooltip.all_things_have_spirits.guide.animal_peace',
-                    'tooltip.all_things_have_spirits.guide.environment'):
+                    'tooltip.all_things_have_spirits.guide.environment',
+                    'item.all_things_have_spirits.wild_hunt_guide',
+                    'tooltip.all_things_have_spirits.wild_hunt.rule',
+                    'tooltip.all_things_have_spirits.wild_hunt.progress',
+                    'tooltip.all_things_have_spirits.wild_hunt.shift',
+                    'tooltip.all_things_have_spirits.wild_hunt.empty',
+                    'tooltip.all_things_have_spirits.wild_hunt.scroll'):
             assert key in strings, f'Missing guide translation {key}: {language}'
     ring = z.read(core + 'item/AllSoulsRingItem.class')
     assert b'GoetyOwnershipCompat' in ring and b'Passengers' in ring and b'Leash' in ring, 'Native ring safety missing'

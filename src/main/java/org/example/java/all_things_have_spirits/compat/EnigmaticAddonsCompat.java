@@ -156,6 +156,50 @@ public final class EnigmaticAddonsCompat {
         return false;
     }
 
+    /**
+     * 书袋里指定物品的第一个槽位内容（没有就是 {@link ItemStack#EMPTY}）。
+     * <p>前提与另外三本指南一致：书袋本身要在背包或末影箱里（该模组自己的
+     * {@code findBookInBag} 已经带这条判断）。返回的是书袋处理器里那一份真实堆栈，
+     * 直接改它的 NBT 就是改书袋里的物品。</p>
+     */
+    public static ItemStack findItemInBag(Player player, Item item) {
+        if (!isLoaded() || player == null || item == null) {
+            return ItemStack.EMPTY;
+        }
+        Method find = findBookMethod();
+        if (find != null) {
+            try {
+                return find.invoke(null, player, item) instanceof ItemStack stack ? stack : ItemStack.EMPTY;
+            } catch (Throwable t) {
+                return ItemStack.EMPTY;
+            }
+        }
+        if (!holdsBag(player)) {
+            return ItemStack.EMPTY;
+        }
+        return findInHandler(handler(player), item);
+    }
+
+    /** 兜底：直接遍历书袋处理器的槽位。 */
+    private static ItemStack findInHandler(Object handler, Item item) {
+        if (handler == null) {
+            return ItemStack.EMPTY;
+        }
+        try {
+            Method getSlots = handler.getClass().getMethod("getSlots");
+            int slots = (int) getSlots.invoke(handler);
+            Method getBook = handler.getClass().getMethod("getBook", int.class);
+            for (int i = 0; i < slots; i++) {
+                if (getBook.invoke(handler, i) instanceof ItemStack stack && !stack.isEmpty() && stack.is(item)) {
+                    return stack;
+                }
+            }
+        } catch (Throwable ignored) {
+            // 能力实现不匹配时静默
+        }
+        return ItemStack.EMPTY;
+    }
+
     private static boolean containsBag(NonNullList<ItemStack> stacks) {
         for (ItemStack stack : stacks) {
             if (isBookBag(stack)) {

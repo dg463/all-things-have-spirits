@@ -137,5 +137,11 @@
   "item.all_things_have_spirits.peace_guide": "和平共处指南",
   "tooltip.all_things_have_spirits.guide.animal_peace": "放置于物品栏时：你无法攻击动物，动物也不会主动攻击你",
   "tooltip.all_things_have_spirits.guide.environment": "放置于物品栏时：你驯服生物的不会破坏方块",
-  "message.all_things_have_spirits.guide.animal_peace": "小动物友谊指南希望你于动物和平相处"
+  "message.all_things_have_spirits.guide.animal_peace": "小动物友谊指南希望你于动物和平相处",
+  "item.all_things_have_spirits.wild_hunt_guide": "狂野狩猎指南",
+  "tooltip.all_things_have_spirits.wild_hunt.rule": "宠物的击杀算你一份：每多一种被宠物击杀的敌人，宠物 +%s%% 全伤害、+%s%% 最大生命",
+  "tooltip.all_things_have_spirits.wild_hunt.progress": "已狩猎 %s 种：宠物 +%s%% 全伤害、+%s%% 最大生命",
+  "tooltip.all_things_have_spirits.wild_hunt.shift": "按住 Shift 查看已狩猎生物",
+  "tooltip.all_things_have_spirits.wild_hunt.empty": "还没有狩猎记录",
+  "tooltip.all_things_have_spirits.wild_hunt.scroll": "第 %s/%s 种（向下滚动中）"
 }

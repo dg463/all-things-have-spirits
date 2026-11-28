@@ -41,6 +41,7 @@ import org.example.java.all_things_have_spirits.brewing.PotionUpgradeRecipe;
 import org.example.java.all_things_have_spirits.ai.seal.SealPolicy;
 import org.example.java.all_things_have_spirits.item.CombItem;
 import org.example.java.all_things_have_spirits.item.FeedItem;
+import org.example.java.all_things_have_spirits.item.WildHuntGuideItem;
 import org.example.java.all_things_have_spirits.network.CombNetwork;
 import org.example.java.all_things_have_spirits.network.SealOwnerNetwork;
 import org.example.java.all_things_have_spirits.effect.RobustEffect;
@@ -134,6 +135,9 @@ public class All_things_have_spirits {
             () -> new GuideItem(GuideKind.ENVIRONMENTAL));
     public static final RegistryObject<Item> PEACE_GUIDE = ITEMS.register("peace_guide",
             () -> new GuideItem(GuideKind.PEACE));
+    // 狂野狩猎指南：宠物每击杀一种新的敌人，携带者的宠物 +1% 全伤害 / +1.5% 最大生命；Shift 展开列表
+    public static final RegistryObject<Item> WILD_HUNT_GUIDE = ITEMS.register("wild_hunt_guide",
+            WildHuntGuideItem::new);
     // 宠物床：Blockbench 导出的床形装饰方块，可朝四个水平方向放置
     public static final RegistryObject<Block> PET_BED_BLOCK = BLOCKS.register("pet_bed", PetBedBlock::new);
     public static final RegistryObject<BlockEntityType<PetBedBlockEntity>> PET_BED_BE = BLOCK_ENTITIES.register("pet_bed",
@@ -214,6 +218,7 @@ public class All_things_have_spirits {
         output.accept(ANIMAL_FRIENDSHIP_GUIDE.get());
         output.accept(ENVIRONMENTAL_GUIDE.get());
         output.accept(PEACE_GUIDE.get());
+        output.accept(WILD_HUNT_GUIDE.get());
     }).build());
 
     public All_things_have_spirits() {
@@ -276,7 +281,7 @@ public class All_things_have_spirits {
 
         // 让三本指南可以放进「古旧书袋」(神秘遗物扩展)：反射追加到书袋可存放列表
         org.example.java.all_things_have_spirits.compat.EnigmaticAddonsCompat.installBagWhitelist(
-                ANIMAL_FRIENDSHIP_GUIDE.get(), ENVIRONMENTAL_GUIDE.get(), PEACE_GUIDE.get());
+                ANIMAL_FRIENDSHIP_GUIDE.get(), ENVIRONMENTAL_GUIDE.get(), PEACE_GUIDE.get(), WILD_HUNT_GUIDE.get());
     }
 
     // You can use SubscribeEvent and let the Event Bus discover methods to call

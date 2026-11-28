@@ -382,6 +382,15 @@ public class Config {
     public static final ForgeConfigSpec.DoubleValue GUIDE_SCAN_RANGE = BUILDER
             .comment("Radius in blocks the guide scans around a carrier")
             .defineInRange("scanRange", 24.0D, 4.0D, 64.0D);
+    public static final ForgeConfigSpec.BooleanValue WILD_HUNT_GUIDE_ENABLED = BUILDER
+            .comment("Wild Hunt Guide: a carrier's pets gain damage and max health for each distinct enemy type they killed")
+            .define("wildHuntEnabled", true);
+    public static final ForgeConfigSpec.DoubleValue WILD_HUNT_DAMAGE_PER_TYPE = BUILDER
+            .comment("Wild Hunt Guide: pet damage bonus per hunted enemy type (0.01 = +1%)")
+            .defineInRange("wildHuntDamagePerType", 0.01D, 0.0D, 10.0D);
+    public static final ForgeConfigSpec.DoubleValue WILD_HUNT_HEALTH_PER_TYPE = BUILDER
+            .comment("Wild Hunt Guide: pet max health bonus per hunted enemy type (0.015 = +1.5%)")
+            .defineInRange("wildHuntHealthPerType", 0.015D, 0.0D, 10.0D);
 
     // ---------- 根级键：保持老配置文件的路径不变 ----------
     public static final ForgeConfigSpec.BooleanValue DOMESTICATION_INNOVATION_COMPAT = BUILDER
@@ -498,6 +507,9 @@ public class Config {
     public static boolean guideShowBlockedHint = true;
     public static int guideScanIntervalTicks = 10;
     public static double guideScanRange = 24.0D;
+    public static boolean wildHuntGuideEnabled = true;
+    public static double wildHuntDamagePerType = 0.01D;
+    public static double wildHuntHealthPerType = 0.015D;
 
     public static boolean pinkBeaconPetRecall = true;
     public static int pinkBeaconPetRecallRadius = 32;
@@ -622,6 +634,9 @@ public class Config {
             guideShowBlockedHint = GUIDE_SHOW_BLOCKED_HINT.get();
             guideScanIntervalTicks = GUIDE_SCAN_INTERVAL_TICKS.get();
             guideScanRange = GUIDE_SCAN_RANGE.get();
+            wildHuntGuideEnabled = WILD_HUNT_GUIDE_ENABLED.get();
+            wildHuntDamagePerType = WILD_HUNT_DAMAGE_PER_TYPE.get();
+            wildHuntHealthPerType = WILD_HUNT_HEALTH_PER_TYPE.get();
         } catch (RuntimeException ex) {
             LOGGER.error("Failed to read all_things_have_spirits config, falling back to defaults", ex);
             resetToDefaults();
@@ -729,6 +744,9 @@ minDisplayChance = DEFAULT_MIN_DISPLAY_CHANCE;
         guideShowBlockedHint = true;
         guideScanIntervalTicks = 10;
         guideScanRange = 24.0D;
+        wildHuntGuideEnabled = true;
+        wildHuntDamagePerType = 0.01D;
+        wildHuntHealthPerType = 0.015D;
     }
 
     private static String normalizeConflict(@Nullable String raw) {

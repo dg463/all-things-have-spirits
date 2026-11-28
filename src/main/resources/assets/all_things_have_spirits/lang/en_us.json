@@ -137,5 +137,11 @@
   "item.all_things_have_spirits.peace_guide": "Guide to Peaceful Coexistence",
   "tooltip.all_things_have_spirits.guide.animal_peace": "While in your inventory: you cannot harm animals, and animals will not attack you",
   "tooltip.all_things_have_spirits.guide.environment": "While in your inventory: your tamed creatures cannot destroy blocks",
-  "message.all_things_have_spirits.guide.animal_peace": "The Animal Friendship Guide blocked the attack"
+  "message.all_things_have_spirits.guide.animal_peace": "The Animal Friendship Guide blocked the attack",
+  "item.all_things_have_spirits.wild_hunt_guide": "Wild Hunt Guide",
+  "tooltip.all_things_have_spirits.wild_hunt.rule": "Each distinct enemy type your pets kill: pets gain +%s%% damage and +%s%% max health",
+  "tooltip.all_things_have_spirits.wild_hunt.progress": "Hunted: %s type(s) — pets now +%s%% damage, +%s%% max health",
+  "tooltip.all_things_have_spirits.wild_hunt.shift": "Hold Shift to list the hunted creatures",
+  "tooltip.all_things_have_spirits.wild_hunt.empty": "No hunted creatures yet",
+  "tooltip.all_things_have_spirits.wild_hunt.scroll": "Showing %s/%s (scrolling down)"
 }

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "all_things_have_spirits:wolf_fang"
+    },
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "minecraft:gunpowder"
+    },
+    {
+      "item": "minecraft:bone"
+    }
+  ],
+  "result": {
+    "item": "all_things_have_spirits:wild_hunt_guide",
+    "count": 1
+  }
+}
