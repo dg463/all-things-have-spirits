@@ -695,3 +695,50 @@ python tests/verify-release.py --game-tests 77               # PASS
   `TeamData#getProgress`、`TeamData#canStartTasks`、`Task#getMaxProgress`）。
   真实整合包里的任务完成效果尚未实测；若 FTB 改结构，本桥会静默失效但统计与成就仍生效。
 - 未验证宠物农场对玩家击杀掉落的实际影响（本次刻意不改掉落）。
+
+
+# 转仆从时保留属性与状态效果（诡厄巫法）（2026-11-28）
+
+## 原因与修复
+
+[GoetyServantCompat.convert](<../src/main/java/org/example/java/all_things_have_spirits/compat/GoetyServantCompat.java>) 用
+`servantType.create(level)` 新建仆从实体，只搬了位置 / 朝向 / 动量 / 名称 / 装备 / 持久化 NBT / 主人，
+外加「按比例继承当前血量」。新实体只会拿到**自身类型的默认属性**，于是：
+
+- 用 `/attribute ... modifier add` 加的额外最大生命（例：24 → 300）在仆从身上消失；
+- 用 `/attribute ... base set` 改过的基础值同样消失；
+- `getActiveEffects()` 里的 buff 从头到尾没被搬过，直接清空。
+
+现在替换时补三步（顺序重要）：
+
+1. `servant.getAttributes().assignValues(original.getAttributes())` —— 与原版玩家复活时复制属性是同一套逻辑，
+   **基础值与修饰符一起搬**，只覆盖两边都有的属性（`AttributeInstance#replaceFrom`）；
+2. 复制全部 `MobEffectInstance`（`new MobEffectInstance(effect)` 拷贝构造，保留倍率与剩余时长）；
+3. 最后才按比例写当前血量 —— 此时 `getMaxHealth()` 已同步，比例算出来就是原来的绝对值。
+
+取舍：仆从类型自身的基础属性若与原生物不同（Goety 对仆从做过数值调整），会被原生物的值覆盖 ——
+宠物保持「你驯服时那只生物的样子」。
+
+## 新增回归（可选 Goety 套件）
+
+[GoetyServantAttributeGameTests](<goety-game/java/org/example/java/all_things_have_spirits/regression/GoetyServantAttributeGameTests.java>)
+3 条，直接对真实 `goety:zombie_servant` 调 `GoetyServantCompat.convert`：
+
+- 指令加 280 点 `max_health` 修饰符、当前血量 150 → 仆从 `getMaxHealth()` = 300、血量 150；
+- `setBaseValue(300)` → 仆从 300 血且满血；
+- 速度 II + 抗性 III → 仆从保留倍率（1 / 2）与时长（> 500 tick）。
+
+## 命令与计数
+
+```powershell
+.\gradlew.bat runGameTestServer -PatsCompatTests --offline   # 77
+.\gradlew.bat runGameTestServer -PatsGoetyTests --offline     # 104（77 + 27）
+.\gradlew.bat cleanCompileJava cleanProcessResources build --offline
+python tests/verify-release.py --game-tests 77               # PASS
+```
+
+## 测试边界
+
+- `sealedPiglindoesnottargetowner` 在第一次 Goety 套件运行里偶发失败（同命令第二次全绿），属既有的 Brain 索敌并行批次抖动，与本次改动无关。
+- 属性与效果是服务端断言；未在真实整合包里核对 Goety 自身数值配置（`AttributesConfig`）、仆从 GUI 显示或客户端血条。
+- 本次未新增「印入口 + 转换」整链断言；既有 `GoetyApostleGameTests` 仍覆盖真实驯服入口与血量比例。

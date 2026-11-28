@@ -5,6 +5,7 @@ import java.lang.reflect.Method;
 import javax.annotation.Nullable;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,6 +22,8 @@ import org.example.java.all_things_have_spirits.ai.seal.SealedMobGoals;
  * 诡厄巫法（Goety）原生仆从兼容：驯服成功时，如果被驯服的生物存在对应的仆从实体
  * （{@code goety:<path>_servant}），就把它替换成仆从，并把本模组的封印主人写回仆从。
  * <p>例外：{@code goety:apostle} 对应觉醒的 {@code goetyawaken:apostle_servant}。</p>
+ * <p>替换时会把原生物的位置 / 朝向 / 动量、<b>属性（基础值 + 修饰符）</b>、<b>状态效果</b>、
+ * 按比例的当前血量、名称、装备与持久化数据一并搬过去，所以用指令改过血量的生物不会变回原版数值。</p>
  * <p>全部走反射 + 注册表查询，不依赖 Goety 的编译期 API；未安装 Goety 时整类不会被触发。</p>
  */
 public final class GoetyServantCompat {
@@ -76,7 +79,15 @@ public final class GoetyServantCompat {
         servant.moveTo(original.getX(), original.getY(), original.getZ(), original.getYRot(), original.getXRot());
         servant.setYHeadRot(original.getYHeadRot());
         servant.setDeltaMovement(original.getDeltaMovement());
-        // 血量按比例继承
+        // 属性：连基础值与修饰符一起搬（/attribute 指令加的额外血量、速度、攻击力都属于这一层）。
+        // 新建的仆从实体只会拿到自身类型的默认属性，副本不做这一步就会「300 血变回 24 血」。
+        // assignValues 是原版复活时复制玩家属性的同一套逻辑：只覆盖两边都有的属性。
+        servant.getAttributes().assignValues(original.getAttributes());
+        // 状态效果（buff）：新实体不会继承，逐个复制一份。
+        for (MobEffectInstance effect : original.getActiveEffects()) {
+            servant.addEffect(new MobEffectInstance(effect));
+        }
+        // 血量按比例继承；此时 maxHealth 已经同步，比例计算得到的就是原来的绝对值。
         float ratio = original.getMaxHealth() <= 0.0F ? 1.0F : original.getHealth() / original.getMaxHealth();
         servant.setHealth(Math.max(1.0F, Math.min(servant.getMaxHealth(), servant.getMaxHealth() * ratio)));
         // 自定义名与装备
